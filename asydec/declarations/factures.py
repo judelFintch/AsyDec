@@ -536,6 +536,9 @@ def cle_client_facture(nom):
                'SHABANISUMAILI', 'CHABANISUMAILI',
                'SHABANISUMAILICHARLY', 'CHABANISUMAILICHARLY'}:
         return 'SHABANISUMAILICHARLY'
+    # Ses déclarations réelles nomment le destinataire « SAZLI ALSAYED MOHAMAD JAWAD / FOURTEEN ».
+    if cle in {'FOURTEEN', 'SAZLIALSAYEDMOHAMADJAWAD'}:
+        return 'SAZLIALSAYEDMOHAMADJAWAD'
     return cle
 
 
@@ -596,7 +599,8 @@ def classer_gabarits(gabarits, modele):
         exact = bool(nom_client(g.get('destinataire', ''))
                      and nom_client(g.get('destinataire', '')) == nom_client(modele.get('importateur', '')))
         if client_correspond and not exact and g.get('destinataire') != '{{IMPORTATEUR}}':
-            raison += ' ; équivalence JAQ / Shabani autorisée'
+            raison += (' ; équivalence de nom autorisée ('
+                       f"{g.get('destinataire', '').strip()} = {modele.get('importateur', '').strip()})")
         classement.append(dict(g, propose=propose, raison=raison, score=note,
                                importateur_correspond=client_correspond, destinataire_exact=exact))
     return sorted(classement, key=lambda g: (g['importateur_correspond'], g['destinataire_exact'],

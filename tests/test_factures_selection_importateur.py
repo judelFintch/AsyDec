@@ -44,6 +44,16 @@ class SelectionImportateurTest(TestCase):
         self.assertTrue(F.correspond_importateur(self.gabarit(1, 'SHABANI SUMAILI CHARLY'), self.dossier('ETS JAQ')))
         self.assertFalse(F.correspond_importateur(self.gabarit(1, 'ETS JAQ AUTRE'), self.dossier()))
 
+    def test_exception_fourteen_sazli(self):
+        dossier = self.dossier('SAZLI ALSAYED MOHAMAD JAWAD')
+        modeles = F.classer_gabarits([self.gabarit(1, 'ETS HASSAN ZZ'), self.gabarit(2, 'ETS FOURTEEN')], dossier)
+        self.assertEqual(modeles[0]['id'], 2)
+        self.assertTrue(F.correspond_importateur(modeles[0], dossier))
+        self.assertIn('équivalence de nom autorisée', modeles[0]['raison'])
+        self.assertEqual(F.selection_par_defaut(modeles, dossier), 0)
+        self.assertFalse(F.correspond_importateur(self.gabarit(1, 'ETS FOURTEEN'), self.dossier()))
+        self.assertFalse(F.correspond_importateur(self.gabarit(1, 'ETS HASSAN ZZ'), dossier))
+
     def test_articles_incompatibles_ou_modele_incomplet_non_selectionnes(self):
         modeles = [self.gabarit(1, 'SHABANI SUMAILI CHARLY', articles=['A', 'B']),
                    self.gabarit(2, 'SHABANI SUMAILI CHARLY', pret=False)]
